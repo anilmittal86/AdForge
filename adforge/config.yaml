@@ -1,0 +1,46 @@
+# ═══════════════════════════════════════
+# AdForge — AI-Powered D2C Video Ad Generator
+# Configuration (Source of Truth)
+# ═══════════════════════════════════════
+
+# ── Pipeline Mode ────────────────────────
+pipeline:
+  mode: "budget"           # "budget" (Imagen 4 images) | "premium" (Veo 3.1 video)
+  dry_run: false           # true = storyboard only, zero image/video cost
+  cache_storyboard: true   # true = reuse cached JSON on re-runs
+
+# ── LLM: Gemini Flash (Storyboard) ──────
+llm:
+  model: "gemini-2.0-flash"        # cheap, fast, great for structured JSON
+  max_output_tokens: 1400
+  temperature: 0.9
+
+# ── Budget Mode: Imagen 4 (Images) ──────
+imagen:
+  model: "imagen-4-generate-preview-05-20"
+  aspect_ratio: "9:16"             # vertical for Reels/TikTok
+  number_of_images: 1              # per scene
+
+# ── Premium Mode: Veo 3.1 (Video) ───────
+veo:
+  model: "veo-3.1-fast-generate-preview"   # or "veo-3.0-generate-001"
+  aspect_ratio: "9:16"
+  resolution: "720p"               # "720p" | "1080p"
+  duration_seconds: 8
+
+# ── Assembly (FFmpeg) ────────────────────
+assembly:
+  output_resolution: "1080x1920"
+  fps: 30
+  font: "Montserrat-Bold"
+  text_position: "center"
+  watermark: false
+  logo_path: ""
+  transition: "fade"               # "fade" | "cut"
+  music_volume: 0.3                # 0.0 to 1.0
+
+# ── Output ───────────────────────────────
+output:
+  directory: "./output"
+  filename_prefix: "adforge"
+  open_after_render: true
