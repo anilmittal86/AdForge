@@ -21,7 +21,7 @@ def generate_preview(storyboard: dict, cfg: dict, mode: str) -> Path:
     scenes = storyboard.get("scenes", [])
     brand = storyboard.get("brand_name", "Brand")
     tagline = storyboard.get("tagline", "")
-    cta = storyboard.get("cta_text", "Shop Now")
+    cta = storyboard.get("cta_text", "Learn More")
     website = storyboard.get("website", "")
     music = storyboard.get("music_mood", "")
 
@@ -218,7 +218,7 @@ def generate_preview(storyboard: dict, cfg: dict, mode: str) -> Path:
 </body>
 </html>"""
 
-    with open(preview_path, "w") as f:
+    with open(preview_path, "w", encoding="utf-8") as f:
         f.write(html)
 
     console.print(f"  [green]✓ Preview generated:[/green] {preview_path}")
