@@ -83,7 +83,7 @@ def _generate_budget(
 
     for scene in scenes:
         n = scene["scene_number"]
-        console.print(f"  [dim]Generating scene {n}/4...[/dim]")
+        console.print(f"  [dim]Generating scene {n}/{len(scenes)}...[/dim]")
 
         response, model_used = _generate_image_with_model_fallback(
             client=client,
@@ -157,7 +157,7 @@ def _generate_premium(storyboard: dict, cfg: dict, api_key: str) -> tuple[list[P
     scenes = storyboard["scenes"]
     duration = veo_cfg["duration_seconds"]
     cost_per_second = 0.15
-    total_cost = cost_per_second * duration * 2  # 2 clips
+    total_cost = cost_per_second * duration * len(scenes)
 
     output_dir = Path(__file__).parent.parent / "output" / "clips"
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -165,15 +165,10 @@ def _generate_premium(storyboard: dict, cfg: dict, api_key: str) -> tuple[list[P
     client = genai.Client(api_key=api_key)
     paths = []
 
-    # Merge scenes into 2 clips: scenes 1+2, scenes 3+4
-    clip_groups = [
-        (1, scenes[0:2]),
-        (2, scenes[2:4]),
-    ]
-
-    for clip_num, group in clip_groups:
-        combined_prompt = " Then, ".join(s["visual_prompt"] for s in group)
-        console.print(f"  [dim]Generating clip {clip_num}/2 via Veo 3.1...[/dim]")
+    # Generate one clip per scene for dynamic scene counts.
+    for clip_num, scene in enumerate(scenes, start=1):
+        combined_prompt = scene["visual_prompt"]
+        console.print(f"  [dim]Generating clip {clip_num}/{len(scenes)} via Veo 3.1...[/dim]")
 
         operation = client.models.generate_video(
             model=veo_cfg["model"],
@@ -246,7 +241,7 @@ def generate_visuals(
     else:
         model_name = cfg["veo"]["model"]
         duration = cfg["veo"]["duration_seconds"]
-        cost_estimate = 0.15 * duration * 2
+        cost_estimate = 0.15 * duration * len(storyboard["scenes"])
 
     if not _confirm_cost(mode, model_name, cost_estimate, skip_confirm):
         console.print("  [yellow]Aborted by user.[/yellow]")

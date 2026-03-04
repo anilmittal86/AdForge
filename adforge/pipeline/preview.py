@@ -1,4 +1,4 @@
-"""Step 4 — HTML storyboard preview for dry-run mode."""
+"""Preview — HTML script/scene plan preview for dry-run mode."""
 
 import json
 import webbrowser
@@ -26,17 +26,21 @@ def generate_preview(storyboard: dict, cfg: dict, mode: str) -> Path:
     music = storyboard.get("music_mood", "")
 
     # Cost estimates
-    budget_cost = 0.0001 + (0.04 * len(scenes))
-    premium_cost = 0.0001 + (0.15 * cfg["veo"]["duration_seconds"] * 2)
+    script_cost = 0.0002
+    budget_cost = script_cost + (0.04 * len(scenes))
+    premium_cost = script_cost + (0.15 * cfg["veo"]["duration_seconds"] * len(scenes))
+    total_duration = sum(scene.get("duration", scene.get("duration_seconds", 0)) for scene in scenes)
 
     # Build scene cards HTML
     scene_cards = ""
-    for scene in scenes:
+    for idx, scene in enumerate(scenes, start=1):
+        scene_num = scene.get("scene_number", idx)
+        scene_duration = scene.get("duration", scene.get("duration_seconds", 2.5))
         g1, g2 = scene.get("gradient_colors", ["#667eea", "#764ba2"])
         text_color = scene.get("text_color", "#ffffff")
         scene_cards += f"""
         <div class="scene-card" style="background: linear-gradient(135deg, {g1}, {g2});">
-            <div class="scene-header">Scene {scene['scene_number']} — {scene['duration_seconds']}s</div>
+            <div class="scene-header">Scene {scene_num} — {scene_duration}s</div>
             <div class="scene-content">
                 <h2 style="color: {text_color};">{scene.get('headline', '')}</h2>
                 <p style="color: {text_color}; opacity: 0.85;">{scene.get('subtext', '')}</p>
@@ -185,13 +189,13 @@ def generate_preview(storyboard: dict, cfg: dict, mode: str) -> Path:
         <div class="tagline">{brand} — "{tagline}"</div>
         <div class="meta">
             Mode: <span class="badge {'badge-budget' if mode == 'budget' else 'badge-premium'}">{mode.upper()}</span>
-            &nbsp;|&nbsp; {len(scenes)} scenes &nbsp;|&nbsp; 10s vertical ad
+            &nbsp;|&nbsp; {len(scenes)} scenes &nbsp;|&nbsp; {total_duration:.1f}s vertical ad
             &nbsp;|&nbsp; Music: {music}
         </div>
         <div class="meta" style="margin-top: 8px;">CTA: <strong>{cta}</strong> → {website}</div>
     </div>
 
-    <h3 style="color: #00d4ff; margin-bottom: 16px;">Storyboard Scenes</h3>
+    <h3 style="color: #00d4ff; margin-bottom: 16px;">Scene Plan</h3>
     <div class="scenes-grid">
         {scene_cards}
     </div>
@@ -200,18 +204,20 @@ def generate_preview(storyboard: dict, cfg: dict, mode: str) -> Path:
         <h3>Cost Comparison</h3>
         <table class="cost-table">
             <tr><th>Mode</th><th>Step</th><th>Model</th><th>Est. Cost</th></tr>
-            <tr><td rowspan="3">Budget</td><td>Storyboard</td><td>Gemini Flash</td><td>$0.0001</td></tr>
+            <tr><td rowspan="4">Budget</td><td>Script Generation</td><td>Gemini 2.5 Flash</td><td>${script_cost:.4f}</td></tr>
+            <tr><td>Scene Planning</td><td>Local Planner</td><td>$0.0000</td></tr>
             <tr><td>Visuals ({len(scenes)} images)</td><td>Imagen 4</td><td>${0.04 * len(scenes):.2f}</td></tr>
             <tr class="total"><td colspan="2">TOTAL</td><td>~${budget_cost:.2f}</td></tr>
-            <tr><td rowspan="3">Premium</td><td>Storyboard</td><td>Gemini Flash</td><td>$0.0001</td></tr>
-            <tr><td>Visuals (2 clips)</td><td>Veo 3.1</td><td>${premium_cost - 0.0001:.2f}</td></tr>
+            <tr><td rowspan="4">Premium</td><td>Script Generation</td><td>Gemini 2.5 Flash</td><td>${script_cost:.4f}</td></tr>
+            <tr><td>Scene Planning</td><td>Local Planner</td><td>$0.0000</td></tr>
+            <tr><td>Visuals ({len(scenes)} clips)</td><td>Veo 3.1</td><td>${premium_cost - script_cost:.2f}</td></tr>
             <tr class="total"><td colspan="2">TOTAL</td><td>~${premium_cost:.2f}</td></tr>
-            <tr><td>Dry Run</td><td>Storyboard only</td><td>Gemini Flash</td><td class="total">$0.0001</td></tr>
+            <tr><td>Dry Run</td><td>Script + Scene Plan</td><td>Gemini 2.5 Flash</td><td class="total">${script_cost:.4f}</td></tr>
         </table>
     </div>
 
     <div class="section">
-        <h3>Full Storyboard JSON</h3>
+        <h3>Full Scene Plan JSON</h3>
         <pre class="json-block">{json.dumps(storyboard, indent=2)}</pre>
     </div>
 </div>
