@@ -1,5 +1,5 @@
 # ═══════════════════════════════════════
-# AdForge — AI-Powered D2C Video Ad Generator
+# AdForge — AI-Powered Video Ad Generator
 # Configuration (Source of Truth)
 # ═══════════════════════════════════════
 
@@ -7,17 +7,18 @@
 pipeline:
   mode: "budget"           # "budget" (Imagen 4 images) | "premium" (Veo 3.1 video)
   dry_run: false           # true = storyboard only, zero image/video cost
+  cache_script: true       # true = reuse prompt-hash script cache
   cache_storyboard: true   # true = reuse cached JSON on re-runs
 
-# ── LLM: Gemini Flash (Storyboard) ──────
-llm:
-  model: "gemini-2.0-flash"        # cheap, fast, great for structured JSON
-  max_output_tokens: 1400
-  temperature: 0.9
+# ── Script Generation: Gemini Flash ─────
+script:
+  model: "gemini-2.5-flash"
+  max_output_tokens: 900
+  temperature: 0.8
 
 # ── Budget Mode: Imagen 4 (Images) ──────
 imagen:
-  model: "imagen-4-generate-preview-05-20"
+  model: "imagen-4.0-generate-001"
   aspect_ratio: "9:16"             # vertical for Reels/TikTok
   number_of_images: 1              # per scene
 
@@ -27,6 +28,10 @@ veo:
   aspect_ratio: "9:16"
   resolution: "720p"               # "720p" | "1080p"
   duration_seconds: 8
+
+# ── Narration: Gemini TTS ────────────────
+tts:
+  model: "gemini-2.5-flash-preview-tts"
 
 # ── Assembly (FFmpeg) ────────────────────
 assembly:
